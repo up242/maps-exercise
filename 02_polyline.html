@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>コード2：複数の座標を線で結ぶ</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; color: #102c49; }
+    h1 { font-size: 1.5rem; }
+    #map { height: 500px; max-height: 65vh; width: 100%; }
+    button { font: inherit; padding: 8px 12px; margin: 4px 4px 10px 0; }
+    #out { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <nav><a href="index.html">演習一覧に戻る</a></nav>
+  <h1>コード2：複数の座標を線で結ぶ</h1>
+  <div id="maps-key-panel"></div>
+  <div id="map"></div>
+  <script>
+    let map, marker;
+
+    function initMap() {
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: {lat:38.348484, lng:140.839695},
+        zoom:15, mapId:"DEMO_MAP_ID"
+      });
+      marker = new google.maps.marker.AdvancedMarkerElement({
+        map: map,
+        position: {lat:38.348484, lng:140.839695},
+        title: "指定地点"
+      });
+
+      const path = [
+        {lat:38.348484, lng:140.839695},
+        {lat:38.3444747, lng:140.8352201},
+        {lat:38.3353998, lng:140.8395371},
+        {lat:38.3342597, lng:140.8532995}
+      ];
+      new google.maps.Polyline({
+        map: map, path: path,
+        strokeColor: "#FF00FF", strokeWeight: 5
+      });
+      map.setZoom(12);
+    }
+  </script>
+  <!-- Demo Keyはブラウザ内に保持し、公開HTMLには記述しない -->
+  <script src="./maps-loader.js"></script>
+</body>
+</html>

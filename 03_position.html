@@ -1,0 +1,38 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>コード3：現在位置を1回取得する</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; color: #102c49; }
+    h1 { font-size: 1.5rem; }
+    #map { height: 500px; max-height: 65vh; width: 100%; }
+    button { font: inherit; padding: 8px 12px; margin: 4px 4px 10px 0; }
+    #out { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <nav><a href="index.html">演習一覧に戻る</a></nav>
+  <h1>コード3：現在位置を1回取得する</h1>
+  <button onclick="getPosition()">現在位置を取得</button>
+  <pre id="out" aria-live="polite"></pre>
+  <script>
+    function showError(e) {
+      document.getElementById("out").textContent = "位置取得エラー：" + e.message;
+    }
+    function getPosition() {
+      if (!navigator.geolocation) {
+        document.getElementById("out").textContent = "このブラウザでは位置情報を取得できません。";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(p => {
+        const c = p.coords;
+        document.getElementById("out").textContent =
+          c.latitude + ", " + c.longitude +
+          " / 精度 " + c.accuracy + " m";
+      }, showError, {enableHighAccuracy:true, timeout:15000});
+    }
+  </script>
+</body>
+</html>

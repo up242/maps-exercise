@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>発展演習：移動軌跡を描画する</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; color: #102c49; }
+    h1 { font-size: 1.5rem; }
+    #map { height: 500px; max-height: 65vh; width: 100%; }
+    button { font: inherit; padding: 8px 12px; margin: 4px 4px 10px 0; }
+    #out { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <nav><a href="index.html">演習一覧に戻る</a></nav>
+  <h1>発展演習：移動軌跡を描画する</h1>
+  <button onclick="showPosition()">現在位置を表示</button>
+  <button onclick="startTrack()">軌跡の記録開始</button>
+  <button onclick="stopTrack()">停止</button>
+  <p id="status">停止中</p>
+  <p id="out" aria-live="polite"></p>
+  <div id="maps-key-panel"></div>
+  <div id="map"></div>
+  <script>
+    let map, marker;
+
+    function initMap() {
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: {lat:38.348484, lng:140.839695},
+        zoom:15, mapId:"DEMO_MAP_ID"
+      });
+      marker = new google.maps.marker.AdvancedMarkerElement({
+        map: map,
+        position: {lat:38.348484, lng:140.839695},
+        title: "指定地点"
+      });
+    }
+    function showError(e) {
+      document.getElementById("out").textContent = "位置取得エラー：" + e.message;
+    }
+    function showPosition() {
+      if (!map || !marker) {
+        document.getElementById("out").textContent = "地図の読み込み完了後に実行してください。";
+        return;
+      }
+      if (!navigator.geolocation) {
+        document.getElementById("out").textContent = "このブラウザでは位置情報を取得できません。";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(p => {
+        const pos = {lat:p.coords.latitude, lng:p.coords.longitude};
+        marker.position = pos;
+        map.panTo(pos);
+        map.setZoom(16);
+        document.getElementById("out").textContent =
+          pos.lat + ", " + pos.lng + " / 精度 " + p.coords.accuracy + " m";
+      }, showError, {enableHighAccuracy:true, timeout:15000});
+    }
+
+    let trackId = null, line;
+    function startTrack() {
+      if (trackId !== null) return;
+      if (!map || !marker) {
+        document.getElementById("out").textContent = "地図の読み込み完了後に実行してください。";
+        return;
+      }
+      if (!navigator.geolocation) {
+        document.getElementById("out").textContent = "このブラウザでは位置情報を取得できません。";
+        return;
+      }
+      if (line) line.setMap(null); // 前回の軌跡を消去
+      line = new google.maps.Polyline({
+        map, path: [], strokeColor:"#E53935", strokeWeight:4
+      });
+      map.setZoom(16);
+      document.getElementById("status").textContent = "取得中";
+      trackId = navigator.geolocation.watchPosition(p => {
+        const pos = {lat:p.coords.latitude, lng:p.coords.longitude};
+        marker.position = pos;
+        map.panTo(pos);
+        line.getPath().push(new google.maps.LatLng(pos.lat, pos.lng));
+        document.getElementById("out").textContent =
+          pos.lat + ", " + pos.lng + " / 精度 " + p.coords.accuracy + " m";
+      }, e => {
+        document.getElementById("out").textContent = "位置取得エラー：" + e.message;
+        stopTrack();
+      }, {enableHighAccuracy:true, timeout:15000});
+    }
+    function stopTrack() {
+      if (trackId !== null) navigator.geolocation.clearWatch(trackId);
+      trackId = null;
+      document.getElementById("status").textContent = "停止中";
+    }
+    window.addEventListener("pagehide", stopTrack);
+  </script>
+  <!-- Demo Keyはブラウザ内に保持し、公開HTMLには記述しない -->
+  <script src="./maps-loader.js"></script>
+</body>
+</html>

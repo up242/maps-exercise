@@ -1,0 +1,48 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>コード4：現在位置を連続取得する</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; color: #102c49; }
+    h1 { font-size: 1.5rem; }
+    #map { height: 500px; max-height: 65vh; width: 100%; }
+    button { font: inherit; padding: 8px 12px; margin: 4px 4px 10px 0; }
+    #out { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <nav><a href="index.html">演習一覧に戻る</a></nav>
+  <h1>コード4：現在位置を連続取得する</h1>
+  <button onclick="start()">開始</button>
+  <button onclick="stop()">停止</button>
+  <p id="status">停止中</p>
+  <pre id="out"></pre>
+  <script>
+    let watchId = null;
+    function start() {
+      if (watchId !== null) return;
+      if (!navigator.geolocation) {
+        document.getElementById("out").textContent = "このブラウザでは位置情報を取得できません。";
+        return;
+      }
+      document.getElementById("status").textContent = "取得中";
+      watchId = navigator.geolocation.watchPosition(p => {
+        const c = p.coords;
+        document.getElementById("out").textContent +=
+          c.latitude + ", " + c.longitude + "\n";
+      }, e => {
+        document.getElementById("status").textContent = "位置取得エラー：" + e.message;
+        stop(false);
+      }, {enableHighAccuracy:true, timeout:15000});
+    }
+    function stop(showStatus = true) {
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+      if (showStatus) document.getElementById("status").textContent = "停止中";
+    }
+    window.addEventListener("pagehide", () => stop());
+  </script>
+</body>
+</html>
