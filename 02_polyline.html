@@ -8,77 +8,54 @@
     body { font-family: sans-serif; margin: 16px; color: #102c49; }
     h1 { font-size: 1.5rem; }
     #map { height: 500px; max-height: 65vh; width: 100%; }
-    button { font: inherit; padding: 8px 12px; margin: 4px 4px 10px 0; }
     #out { white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
   <nav><a href="index.html">演習一覧に戻る</a></nav>
-  <h1>課題(2)：現在位置を地図に表示する</h1>
-  <button onclick="showPosition()">現在位置を表示</button>
-  <p id="out" aria-live="polite"></p>
+  <h1>課題(1)：任意の軌跡を描画する</h1>
+  <p id="out">行動軌跡を表示しています（色・太さを変更）。</p>
   <div id="maps-key-panel"></div>
   <div id="map"></div>
   <script>
-    let map, marker;
-
-    function createStarCursor() {
-      const svgNS = "http://www.w3.org/2000/svg";
-      const svg = document.createElementNS(svgNS, "svg");
-      svg.setAttribute("width", "38");
-      svg.setAttribute("height", "38");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.style.filter = "drop-shadow(0 2px 4px rgba(0,0,0,0.35))";
-
-      const star = document.createElementNS(svgNS, "polygon");
-      star.setAttribute("points", "12,2 15,9 22,9 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9 9,9");
-      star.setAttribute("fill", "#FF8F00");
-      star.setAttribute("stroke", "#FFFFFF");
-      star.setAttribute("stroke-width", "1.5");
-
-      svg.append(star);
-      return svg;
-    }
+    let map, startMarker, goalMarker;
 
     function initMap() {
+      const path = [
+        { lat: 38.348484, lng: 140.839695 },
+        { lat: 38.3444747, lng: 140.8352201 },
+        { lat: 38.3353998, lng: 140.8395371 },
+        { lat: 38.3342597, lng: 140.8532995 }
+      ];
+
       map = new google.maps.Map(document.getElementById("map"), {
-        center: { lat: 38.348484, lng: 140.839695 },
-        zoom: 15,
+        center: path[0],
+        zoom: 13,
         mapId: "DEMO_MAP_ID"
       });
-      marker = new google.maps.marker.AdvancedMarkerElement({
+
+      startMarker = new google.maps.marker.AdvancedMarkerElement({
         map: map,
-        position: { lat: 38.348484, lng: 140.839695 },
-        content: createStarCursor(),
-        title: "現在位置"
+        position: path[0],
+        title: "出発地点"
       });
-    }
 
-    function showError(e) {
-      document.getElementById("out").textContent = "位置取得エラー：" + e.message;
-    }
+      goalMarker = new google.maps.marker.AdvancedMarkerElement({
+        map: map,
+        position: path[path.length - 1],
+        title: "到着地点"
+      });
 
-    function showPosition() {
-      if (!map || !marker) {
-        document.getElementById("out").textContent = "地図の読み込み完了後に実行してください。";
-        return;
-      }
-      if (!navigator.geolocation) {
-        document.getElementById("out").textContent = "このブラウザでは位置情報を取得できません。";
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(p => {
-        const pos = { lat: p.coords.latitude, lng: p.coords.longitude };
-        marker.position = pos;
-        map.panTo(pos);
-        map.setZoom(16);
-        document.getElementById("out").textContent =
-          pos.lat + ", " + pos.lng + " / 精度 " + p.coords.accuracy + " m";
-      }, showError, { enableHighAccuracy: true, timeout: 15000 });
+      new google.maps.Polyline({
+        map: map,
+        path: path,
+        strokeColor: "#00897B", // テンプレート（#FF00FF）から変更
+        strokeOpacity: 0.9,
+        strokeWeight: 6
+      });
     }
   </script>
   <!-- Demo Keyはブラウザ内に保持し、公開HTMLには記述しない -->
   <script src="./maps-loader.js"></script>
 </body>
 </html>
-
